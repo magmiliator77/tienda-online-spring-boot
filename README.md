@@ -180,3 +180,19 @@ El gestor mantiene categorías, marcas, etiquetas y productos. Un único formula
 |---|
 | ![Listado de productos del gestor](docs/capturas/15-gestor-productos.png) |
 
+### 3. Pedidos
+
+El cliente hace pedidos desde el catálogo. `OrderService` comprueba el stock en una transacción: si no hay suficiente, no se guarda nada. El gestor ve todos los pedidos y cambia su estado.
+
+| Nuevo pedido | Pedido de 1000 unidades: no hay stock |
+|---|---|
+| ![Nuevo pedido](docs/capturas/19-cliente-nuevo-pedido.png) | ![Pedido de 1000 unidades: no hay stock](docs/capturas/20-pedido-sin-stock.png) |
+
+| Pedido creado con su total | Mis pedidos (solo los del cliente) |
+|---|---|
+| ![Pedido creado con su total](docs/capturas/21-pedido-creado.png) | ![Mis pedidos (solo los del cliente)](docs/capturas/22-cliente-mis-pedidos.png) |
+
+| El gestor ve todos los pedidos | Detalle con cambio de estado |
+|---|---|
+| ![El gestor ve todos los pedidos](docs/capturas/16-gestor-todos-los-pedidos.png) | ![Detalle con cambio de estado](docs/capturas/17-gestor-detalle-cambiar-estado.png) |
+
