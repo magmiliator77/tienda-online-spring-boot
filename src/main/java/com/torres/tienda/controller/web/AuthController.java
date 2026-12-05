@@ -6,6 +6,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.torres.tienda.dto.RegistrationForm;
@@ -52,8 +53,9 @@ public class AuthController {
         return "redirect:/login";
     }
 
-    // SecurityConfig manda aquí (accessDeniedPage) cuando un usuario con sesión no tiene permiso
-    @GetMapping("/acceso-denegado")
+    // SecurityConfig manda aquí (accessDeniedPage) cuando un usuario con sesión no tiene permiso.
+    // Es @RequestMapping (cualquier método) porque si lo que se deniega es un POST, se reenvía como POST
+    @RequestMapping("/acceso-denegado")
     public String accessDenied() {
         return "error/403";
     }
