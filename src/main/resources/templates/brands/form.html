@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${brand.id == null} ? 'Nueva marca' : 'Editar marca')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3" th:text="${brand.id == null} ? 'Nueva marca' : 'Editar marca'">Marca</h1>
+
+    <form th:action="@{/brands/guardar}" th:object="${brand}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+            <label for="name" class="form-label">Nombre</label>
+            <input type="text" th:field="*{name}" class="form-control"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{name}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="country" class="form-label">País</label>
+            <input type="text" th:field="*{country}" class="form-control"
+                   th:classappend="${#fields.hasErrors('country')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{country}">Error</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a class="btn btn-link" th:href="@{/brands}">Cancelar</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Marcas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Marcas</h1>
+        <a class="btn btn-primary" sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" th:href="@{/brands/nuevo}">Nueva marca</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>País</th>
+            <th sec:authorize="hasAnyRole('GESTOR', 'ADMIN')">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="brand : ${brands}">
+            <td th:text="${brand.name}">Nombre</td>
+            <td th:text="${brand.country}">País</td>
+            <td sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/brands/editar/{id}(id=${brand.id})}">Editar</a>
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/brands/eliminar/{id}(id=${brand.id})}" method="post"
+                      onsubmit="return confirm('¿Seguro que quieres eliminar esta marca?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(brands)}">
+            <td colspan="3" class="text-muted">No hay marcas.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

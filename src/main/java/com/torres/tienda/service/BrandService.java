@@ -32,6 +32,9 @@ public class BrandService {
     }
 
     public boolean isNameTaken(String name, Long id) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
         if (id == null) {
             return brandRepository.existsByNameIgnoreCase(name);
         }
