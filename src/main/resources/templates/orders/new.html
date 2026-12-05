@@ -27,8 +27,10 @@
                 <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
                 <td class="text-end" th:text="${product.stock}">0</td>
                 <td>
-                    <!-- name="quantities[5]" -> en OrderForm llega como quantities.get(5L) -->
-                    <input type="number" min="0" th:max="${product.stock}" class="form-control form-control-sm"
+                    <!-- name="quantities[5]" -> en OrderForm llega como quantities.get(5L).
+                         Sin "max": el stock puede cambiar mientras el cliente rellena el formulario,
+                         así que quien lo comprueba de verdad es OrderService -->
+                    <input type="number" min="0" class="form-control form-control-sm"
                            th:name="|quantities[${product.id}]|" th:disabled="${product.stock == 0}" placeholder="0">
                 </td>
             </tr>
