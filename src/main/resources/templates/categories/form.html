@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${category.id == null} ? 'Nueva categoría' : 'Editar categoría')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3" th:text="${category.id == null} ? 'Nueva categoría' : 'Editar categoría'">Categoría</h1>
+
+    <!-- El mismo formulario para crear y para editar: si hay id, se edita -->
+    <form th:action="@{/categories/guardar}" th:object="${category}" method="post" novalidate>
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+            <label for="name" class="form-label">Nombre</label>
+            <input type="text" th:field="*{name}" class="form-control"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{name}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Descripción (opcional)</label>
+            <textarea th:field="*{description}" rows="3" class="form-control"
+                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+            <div class="invalid-feedback" th:errors="*{description}">Error</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a class="btn btn-link" th:href="@{/categories}">Cancelar</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

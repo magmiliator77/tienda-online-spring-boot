@@ -34,6 +34,10 @@ public class CategoryService {
 
     // id es null al crear; al editar se excluye la propia categoría
     public boolean isNameTaken(String name, Long id) {
+        // Un nombre vacío ya lo rechaza @NotBlank
+        if (name == null || name.isBlank()) {
+            return false;
+        }
         if (id == null) {
             return categoryRepository.existsByNameIgnoreCase(name);
         }
