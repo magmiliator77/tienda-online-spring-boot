@@ -1,0 +1,137 @@
+# Tienda online con Spring Boot
+
+Práctica 5.6 de Desarrollo Web en Entorno Servidor: tienda online con usuarios, roles y pedidos.
+
+- **Web SSR** con Thymeleaf (`/products`, `/pedidos`, `/admin/usuarios`...), con inicio de sesión y permisos por rol.
+- **API de solo lectura** en JSON (`/api/...`), pública y solo con GET.
+
+Hecha con Spring Boot 4.2, Java 17, Spring Data JPA, Spring Security, Thymeleaf, Bean Validation, Lombok y MySQL 8.4.
+
+## Cómo arrancarla
+
+Hace falta **Java 17 o superior** y **Docker**. Maven no hace falta: el proyecto trae el wrapper (`mvnw`).
+
+1. Arrancar MySQL y phpMyAdmin:
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. Arrancar la aplicación:
+
+   ```bash
+   ./mvnw spring-boot:run        # Linux / Mac
+   mvnw.cmd spring-boot:run      # Windows
+   ```
+
+3. Abrir <http://localhost:8080>.
+
+Al arrancar por primera vez, Hibernate crea las tablas y `DataInitializer` mete los datos de prueba. No hay que hacer nada a mano.
+
+Para empezar desde cero (borrando todos los datos): `docker compose down -v` y volver al paso 1.
+
+## Base de datos
+
+| Dato | Valor |
+|------|-------|
+| Servidor | `localhost:3306` (contenedor `mysql` de `compose.yaml`) |
+| Base de datos | `tienda` |
+| Usuario / contraseña | `tienda` / `tienda` |
+| Contraseña de root | `root` |
+| phpMyAdmin | <http://localhost:8082> (entrar con `tienda` / `tienda`) |
+
+Son contraseñas de prueba, solo para desarrollo.
+
+Se crean 10 tablas: las 8 de las entidades (`category`, `brand`, `tag`, `product`, `role`, `app_user`, `orders`, `order_item`) y 2 intermedias (`product_tag` y `user_role`).
+
+## Usuarios de prueba
+
+| Usuario | Contraseña | Rol |
+|---------|------------|-----|
+| `admin` | `admin123` | ADMIN |
+| `gestor` | `gestor123` | GESTOR |
+| `cliente` | `cliente123` | CLIENTE (tiene 2 pedidos) |
+| `cliente2` | `cliente123` | CLIENTE (tiene 1 pedido; sirve para comprobar que un cliente no ve pedidos ajenos) |
+
+También hay 4 categorías, 4 marcas, 6 etiquetas y 12 productos.
+
+## Permisos
+
+| Recurso | Anónimo | CLIENTE | GESTOR | ADMIN |
+|---------|:-------:|:-------:|:------:|:-----:|
+| Inicio, login, registro | Sí | Sí | Sí | Sí |
+| Listados de productos, categorías, marcas y etiquetas | Sí | Sí | Sí | Sí |
+| API `/api/**` | Sí | Sí | Sí | Sí |
+| Crear y editar productos, categorías, marcas y etiquetas | No | No | Sí | Sí |
+| Eliminar productos, categorías, marcas y etiquetas | No | No | No | Sí |
+| Hacer pedidos y ver los propios | No | Sí | No | No |
+| Detalle de un pedido y cancelarlo | No | Solo los suyos | Sí | Sí |
+| Todos los pedidos y cambiar su estado | No | No | Sí | Sí |
+| Administración de usuarios | No | No | No | Sí |
+
+Sin sesión, una ruta protegida manda a `/login`. Con sesión pero sin permiso, sale la página 403.
+
+## API
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/products` | Productos (filtros opcionales `?categoryId=`, `?brandId=` y `?q=`) |
+| GET | `/api/products/{id}` | Un producto |
+| GET | `/api/categories` | Categorías |
+| GET | `/api/categories/{id}` | Una categoría |
+| GET | `/api/categories/{id}/products` | Productos de una categoría |
+| GET | `/api/brands` | Marcas |
+| GET | `/api/tags` | Etiquetas |
+
+- Cualquier otro método (POST, PUT, PATCH, DELETE) responde **405**.
+- Un recurso que no existe responde **404** con JSON, por ejemplo `{"status": 404, "error": "Producto 99 no encontrado"}`.
+- No hay rutas de usuarios ni de pedidos.
+
+### Colección de Postman
+
+`coleccion.json` tiene 28 peticiones con 78 tests. Comprueban el código de estado y también los datos:
+
+- que los filtros devuelven solo lo que piden;
+- que el detalle coincide con el listado;
+- los campos exactos de cada objeto;
+- que no sale ningún dato privado;
+- que tras los intentos de PUT, PATCH y DELETE el producto sigue igual.
+
+Para usarla: en Postman, *Import* → `coleccion.json`, y después *Run collection* con la aplicación arrancada.
+
+## Organización del código
+
+```
+com.torres.tienda
+├── config          SecurityConfig y DataInitializer
+├── model           las 8 entidades y el enum OrderStatus
+├── repository      repositorios JPA con consultas propias
+├── service         lógica de negocio (y OrderPolicy, AppUserDetailsService)
+├── dto             records del API y objetos de formulario
+├── exception       excepciones propias
+└── controller
+    ├── web         controladores SSR (devuelven vistas) y WebExceptionHandler
+    └── api         controladores REST (devuelven JSON) y ApiExceptionHandler
+```
+
+Los controladores solo usan servicios, nunca repositorios.
+
+## Decisiones importantes
+
+- **Pedidos (`OrderService`)**. Es `@Transactional`: si un producto no tiene stock suficiente, se deshace todo el pedido, incluido el stock ya descontado de los productos anteriores.
+  - Cada línea guarda el `unitPrice` del momento de la compra.
+  - El total no se guarda: se calcula.
+  - Al cancelar un pedido pendiente se devuelve el stock.
+- **Pedidos ajenos (`OrderPolicy`)**. Funciona como una Policy de Laravel: en un solo sitio se decide si un usuario puede ver o cancelar un pedido. GESTOR y ADMIN pueden con todos; un CLIENTE, solo con los suyos. Si no puede, se lanza `AccessDeniedException` y sale la página 403.
+- **Errores en un solo sitio**. Los controladores no tienen `try/catch`, y cada mensaje se escribe una vez, en la excepción que lo lanza.
+  - `ResourceNotFoundException` es como el `findOrFail` de Laravel: da la página 404 en la web y JSON 404 en el API.
+  - Las `BusinessException` (sin stock, borrar una categoría con productos...) vuelven a la página anterior con el mensaje en rojo, nunca con un error 500.
+- **Problema N+1**. Las relaciones son LAZY y se traen con `@EntityGraph` o `JOIN FETCH` donde hacen falta. Además, `spring.jpa.open-in-view=false` hace que una relación olvidada falle en vez de lanzar consultas a escondidas.
+  - Medido con `show-sql`, cada página hace 1 o 2 consultas, tenga los productos o pedidos que tenga.
+  - Por ejemplo, `/pedidos` antes hacía una consulta más por cada cliente, para cargar sus roles.
+- **Seguridad**:
+  - Las contraseñas se guardan con BCrypt.
+  - `AppUserDetailsService` carga el usuario de MySQL, y una cuenta desactivada no puede entrar.
+  - Todo lo que cambia datos va por POST con token CSRF, que `th:action` añade solo.
+  - CSRF solo se desactiva en `/api/**` (es público y solo GET). Así, un POST al API llega al controlador y responde 405.
+- **API**. Devuelve records (`ProductDto`, `CategoryDto`...) en vez de entidades: se eligen los campos y se evitan los bucles infinitos (categoría → productos → categoría...).
