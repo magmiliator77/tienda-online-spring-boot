@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Etiquetas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Etiquetas</h1>
+        <a class="btn btn-primary" sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" th:href="@{/tags/nuevo}">Nueva etiqueta</a>
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th sec:authorize="hasAnyRole('GESTOR', 'ADMIN')">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="tag : ${tags}">
+            <td><span class="badge text-bg-info" th:text="${tag.name}">etiqueta</span></td>
+            <td sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/tags/editar/{id}(id=${tag.id})}">Editar</a>
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/tags/eliminar/{id}(id=${tag.id})}" method="post"
+                      onsubmit="return confirm('¿Seguro que quieres eliminar esta etiqueta?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(tags)}">
+            <td colspan="2" class="text-muted">No hay etiquetas.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

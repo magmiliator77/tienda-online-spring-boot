@@ -32,6 +32,9 @@ public class TagService {
     }
 
     public boolean isNameTaken(String name, Long id) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
         if (id == null) {
             return tagRepository.existsByNameIgnoreCase(name);
         }
