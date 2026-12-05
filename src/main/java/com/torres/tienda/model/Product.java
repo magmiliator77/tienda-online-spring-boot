@@ -82,4 +82,15 @@ public class Product {
     // 1:N -> líneas de pedido en las que aparece este producto
     @OneToMany(mappedBy = "product")
     private List<OrderItem> orderItems = new ArrayList<>();
+
+    // Para marcar las casillas de etiquetas en el formulario. Se compara por id porque las etiquetas
+    // del producto y las de la lista completa se cargan en consultas distintas (son objetos distintos)
+    public boolean hasTag(Long tagId) {
+        for (Tag tag : tags) {
+            if (tag.getId().equals(tagId)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
