@@ -196,3 +196,27 @@ El cliente hace pedidos desde el catálogo. `OrderService` comprueba el stock en
 |---|---|
 | ![El gestor ve todos los pedidos](docs/capturas/16-gestor-todos-los-pedidos.png) | ![Detalle con cambio de estado](docs/capturas/17-gestor-detalle-cambiar-estado.png) |
 
+### 4. Permisos, errores y administración de usuarios
+
+Cada rol solo entra donde le toca (403), lo que no existe da 404 y los errores de negocio vuelven a la página con el mensaje. El administrador gestiona roles y cuentas; una cuenta desactivada no puede iniciar sesión.
+
+| El gestor no entra en /admin (403) | Un cliente no ve pedidos de otro (OrderPolicy) |
+|---|---|
+| ![El gestor no entra en /admin (403)](docs/capturas/18-gestor-no-entra-en-admin.png) | ![Un cliente no ve pedidos de otro (OrderPolicy)](docs/capturas/23-cliente-pedido-de-otro-403.png) |
+
+| Un cliente no gestiona el catálogo | Página 404 |
+|---|---|
+| ![Un cliente no gestiona el catálogo](docs/capturas/24-cliente-no-gestiona-catalogo-403.png) | ![Página 404](docs/capturas/25-pagina-404.png) |
+
+| Administración de usuarios | No se borra una categoría con productos |
+|---|---|
+| ![Administración de usuarios](docs/capturas/26-admin-usuarios.png) | ![No se borra una categoría con productos](docs/capturas/27-admin-categoria-con-productos-no-se-borra.png) |
+
+| Cambiar los roles de un usuario | Cuenta desactivada |
+|---|---|
+| ![Cambiar los roles de un usuario](docs/capturas/28-admin-cambiar-roles.png) | ![Cuenta desactivada](docs/capturas/29-admin-cuenta-desactivada.png) |
+
+| La cuenta desactivada no puede entrar |
+|---|
+| ![La cuenta desactivada no puede entrar](docs/capturas/30-login-cuenta-desactivada.png) |
+
