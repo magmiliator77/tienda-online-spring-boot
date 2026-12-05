@@ -7,7 +7,6 @@ import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -54,8 +53,10 @@ public class AppUser {
     @Column(nullable = false)
     private boolean enabled = true;
 
-    // N:N -> tabla intermedia user_role (user_id, role_id). EAGER porque al hacer login siempre hacen falta los roles
-    @ManyToMany(fetch = FetchType.EAGER)
+    // N:N -> tabla intermedia user_role (user_id, role_id).
+    // LAZY (lo normal en N:N): con EAGER, al listar pedidos se cargaban los roles de cada cliente con una
+    // consulta por cliente (N+1) aunque no se usan. Donde sí hacen falta se piden con @EntityGraph
+    @ManyToMany
     @JoinTable(
             name = "user_role",
             joinColumns = @JoinColumn(name = "user_id"),

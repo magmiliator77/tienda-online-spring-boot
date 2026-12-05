@@ -34,7 +34,7 @@ public class UserService {
     }
 
     public AppUser findById(Long id) {
-        return appUserRepository.findById(id)
+        return appUserRepository.findWithRolesById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario " + id + " no encontrado"));
     }
 
