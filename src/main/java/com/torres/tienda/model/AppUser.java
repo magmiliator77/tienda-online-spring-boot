@@ -65,4 +65,13 @@ public class AppUser {
     // 1:N -> la clave ajena está en Order.user
     @OneToMany(mappedBy = "user")
     private List<Order> orders = new ArrayList<>();
+
+    public boolean hasRole(String roleName) {
+        for (Role role : roles) {
+            if (role.getName().equals(roleName)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
