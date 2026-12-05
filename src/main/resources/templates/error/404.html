@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No encontrado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container text-center">
+    <h1 class="display-4">404</h1>
+    <!-- errorMessage lo pone WebExceptionHandler; si la URL directamente no existe, sale el texto genérico -->
+    <p class="fs-4" th:text="${errorMessage != null} ? ${errorMessage} : 'La página que buscas no existe'">No encontrado</p>
+    <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
