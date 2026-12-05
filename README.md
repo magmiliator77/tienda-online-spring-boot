@@ -156,3 +156,27 @@ Sin iniciar sesión se puede ver el catálogo y filtrarlo. El registro valida lo
 |---|---|
 | ![Cuenta creada](docs/capturas/05-registro-correcto.png) | ![Login con contraseña incorrecta](docs/capturas/06-login-incorrecto.png) |
 
+### 2. Gestor: catálogo y validaciones
+
+El gestor mantiene categorías, marcas, etiquetas y productos. Un único formulario sirve para crear y editar, y los errores salen en español.
+
+| Inicio como gestor (menú según el rol) | Categorías |
+|---|---|
+| ![Inicio como gestor (menú según el rol)](docs/capturas/07-gestor-inicio.png) | ![Categorías](docs/capturas/08-gestor-categorias.png) |
+
+| Validación al crear categoría | Categoría «Jardín» creada |
+|---|---|
+| ![Validación al crear categoría](docs/capturas/09-categoria-validacion.png) | ![Categoría «Jardín» creada](docs/capturas/10-categoria-creada.png) |
+
+| Marcas | Etiquetas |
+|---|---|
+| ![Marcas](docs/capturas/11-gestor-marcas.png) | ![Etiquetas](docs/capturas/12-gestor-etiquetas.png) |
+
+| Validación del producto | Editar producto: categoría, marca y etiquetas |
+|---|---|
+| ![Validación del producto](docs/capturas/13-producto-validacion.png) | ![Editar producto: categoría, marca y etiquetas](docs/capturas/14-producto-editar.png) |
+
+| Listado de productos del gestor |
+|---|
+| ![Listado de productos del gestor](docs/capturas/15-gestor-productos.png) |
+
