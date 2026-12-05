@@ -220,3 +220,27 @@ Cada rol solo entra donde le toca (403), lo que no existe da 404 y los errores d
 |---|
 | ![La cuenta desactivada no puede entrar](docs/capturas/30-login-cuenta-desactivada.png) |
 
+### 5. API REST y colección de Postman
+
+El API es público y de solo lectura y devuelve DTOs. Los tests de la colección comprueban los datos, no solo el código de estado: 28 peticiones y 78 tests en verde.
+
+| GET /api/products/1 | Producto que no existe: 404 en JSON |
+|---|---|
+| ![GET /api/products/1](docs/capturas/31-api-producto-json.png) | ![Producto que no existe: 404 en JSON](docs/capturas/32-api-404-json.png) |
+
+| Postman: lista de productos | Tests que validan los datos |
+|---|---|
+| ![Postman: lista de productos](docs/capturas/33-postman-listar-productos.png) | ![Tests que validan los datos](docs/capturas/34-postman-tests-que-validan-datos.png) |
+
+| Filtro por categoría y sus tests | 404 con mensaje |
+|---|---|
+| ![Filtro por categoría y sus tests](docs/capturas/35-postman-filtro-por-categoria.png) | ![404 con mensaje](docs/capturas/36-postman-producto-404.png) |
+
+| DELETE: 405 Method Not Allowed | El producto sigue igual tras los intentos |
+|---|---|
+| ![DELETE: 405 Method Not Allowed](docs/capturas/37-postman-delete-405.png) | ![El producto sigue igual tras los intentos](docs/capturas/38-postman-producto-sigue-igual.png) |
+
+| Run collection: 78 tests, 0 fallos |
+|---|
+| ![Run collection: 78 tests, 0 fallos](docs/capturas/39-postman-coleccion-78-tests.png) |
+
