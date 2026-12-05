@@ -135,3 +135,24 @@ Los controladores solo usan servicios, nunca repositorios.
   - Todo lo que cambia datos va por POST con token CSRF, que `th:action` añade solo.
   - CSRF solo se desactiva en `/api/**` (es público y solo GET). Así, un POST al API llega al controlador y responde 405.
 - **API**. Devuelve records (`ProductDto`, `CategoryDto`...) en vez de entidades: se eligen los campos y se evitan los bucles infinitos (categoría → productos → categoría...).
+
+## Capturas del proceso
+
+Recorrido por la aplicación con los datos de prueba (`DataInitializer`), sacado con cada uno de los roles. Las capturas están en `docs/capturas/`.
+
+### 1. Visitante: catálogo, registro e inicio de sesión
+
+Sin iniciar sesión se puede ver el catálogo y filtrarlo. El registro valida los campos y no deja repetir usuario ni email; la cuenta nueva siempre es CLIENTE.
+
+| Página de inicio | Catálogo público |
+|---|---|
+| ![Página de inicio](docs/capturas/01-inicio.png) | ![Catálogo público](docs/capturas/02-catalogo-publico.png) |
+
+| Filtro por categoría | Registro con errores de validación |
+|---|---|
+| ![Filtro por categoría](docs/capturas/03-catalogo-filtrado-por-categoria.png) | ![Registro con errores de validación](docs/capturas/04-registro-con-errores.png) |
+
+| Cuenta creada | Login con contraseña incorrecta |
+|---|---|
+| ![Cuenta creada](docs/capturas/05-registro-correcto.png) | ![Login con contraseña incorrecta](docs/capturas/06-login-incorrecto.png) |
+
