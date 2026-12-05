@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div th:if="${param.logout}" class="alert alert-info">Has cerrado la sesión.</div>
+
+    <div class="p-5 mb-4 bg-light rounded-3">
+        <h1 class="display-5 fw-bold">Tienda online</h1>
+        <p class="fs-5">Catálogo de productos con categorías, marcas y etiquetas, y pedidos para los clientes registrados.</p>
+        <a class="btn btn-primary btn-lg" th:href="@{/products}">Ver productos</a>
+        <a class="btn btn-outline-primary btn-lg" sec:authorize="isAnonymous()" th:href="@{/registro}">Crear una cuenta</a>
+        <a class="btn btn-success btn-lg" sec:authorize="hasRole('CLIENTE')" th:href="@{/pedidos/nuevo}">Hacer un pedido</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h2 class="h5">Catálogo</h2>
+            <p>Cualquiera puede ver los productos, filtrarlos por categoría y buscarlos por nombre.</p>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h5">Pedidos</h2>
+            <p>Los clientes hacen pedidos y ven los suyos. Los gestores ven todos y cambian su estado.</p>
+        </div>
+        <div class="col-md-4">
+            <h2 class="h5">API</h2>
+            <p>El catálogo también se puede consultar en JSON, por ejemplo en <a th:href="@{/api/products}">/api/products</a>.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
