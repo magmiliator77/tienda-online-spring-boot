@@ -244,3 +244,19 @@ El API es público y de solo lectura y devuelve DTOs. Los tests de la colección
 |---|
 | ![Run collection: 78 tests, 0 fallos](docs/capturas/39-postman-coleccion-78-tests.png) |
 
+### 6. Base de datos y consultas SQL
+
+Las tablas las crea Hibernate a partir de las entidades (phpMyAdmin en el puerto 8082). Las contraseñas están cifradas con BCrypt y cada línea de pedido guarda su precio. Con `show-sql` se ve que cada página hace 1 o 2 consultas: no hay N+1.
+
+| Las 10 tablas en phpMyAdmin | Tabla product con sus claves ajenas |
+|---|---|
+| ![Las 10 tablas en phpMyAdmin](docs/capturas/40-phpmyadmin-tablas.png) | ![Tabla product con sus claves ajenas](docs/capturas/41-phpmyadmin-tabla-product.png) |
+
+| Contraseñas cifradas con BCrypt | Líneas de pedido con el precio de compra |
+|---|---|
+| ![Contraseñas cifradas con BCrypt](docs/capturas/42-phpmyadmin-contrasenas-bcrypt.png) | ![Líneas de pedido con el precio de compra](docs/capturas/43-phpmyadmin-lineas-de-pedido.png) |
+
+| Consola SQL: 1 consulta para todos los pedidos |
+|---|
+| ![Consola SQL: 1 consulta para todos los pedidos](docs/capturas/44-consola-sql-sin-n-mas-1.png) |
+
