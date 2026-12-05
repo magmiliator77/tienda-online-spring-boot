@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-3">Todos los pedidos</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Pedido</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th class="text-end">Total</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="'#' + ${order.id}">#1</td>
+            <td th:text="${order.user.username}">cliente</td>
+            <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">fecha</td>
+            <td><span class="badge text-bg-secondary" th:text="${order.status.label}">estado</span></td>
+            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(order.total, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
+            <td><a th:href="@{/pedidos/{id}(id=${order.id})}">Ver detalle</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}">
+            <td colspan="6" class="text-muted">No hay pedidos.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

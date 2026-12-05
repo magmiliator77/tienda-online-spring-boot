@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Pedido ' + ${order.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-3" th:text="'Pedido #' + ${order.id}">Pedido</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <dl class="row">
+        <dt class="col-sm-2">Cliente</dt>
+        <dd class="col-sm-10" th:text="${order.user.username}">cliente</dd>
+        <dt class="col-sm-2">Fecha</dt>
+        <dd class="col-sm-10" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+        <dt class="col-sm-2">Estado</dt>
+        <dd class="col-sm-10"><span class="badge text-bg-secondary" th:text="${order.status.label}">estado</span></dd>
+    </dl>
+
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th class="text-end">Cantidad</th>
+            <th class="text-end">Precio unidad</th>
+            <th class="text-end">Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${order.items}">
+            <td th:text="${item.product.name}">Producto</td>
+            <td class="text-end" th:text="${item.quantity}">1</td>
+            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
+            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="3" class="text-end">Total</th>
+            <th class="text-end text-nowrap" th:text="${#numbers.formatDecimal(order.total, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</th>
+        </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+        <!-- Cancelar: solo si está pendiente (quién puede, lo comprueba OrderPolicy en el servidor) -->
+        <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/pedidos/{id}/cancelar(id=${order.id})}" method="post"
+              onsubmit="return confirm('¿Seguro que quieres cancelar el pedido?')">
+            <button type="submit" class="btn btn-outline-danger">Cancelar pedido</button>
+        </form>
+
+        <!-- Cambiar estado: solo GESTOR y ADMIN, y no si ya está cancelado -->
+        <form sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" th:if="${order.status.name() != 'CANCELLED'}"
+              th:action="@{/pedidos/{id}/estado(id=${order.id})}" method="post" class="d-flex gap-2">
+            <select name="status" class="form-select">
+                <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}"
+                        th:selected="${status == order.status}">estado</option>
+            </select>
+            <button type="submit" class="btn btn-primary text-nowrap">Cambiar estado</button>
+        </form>
+
+        <a sec:authorize="hasRole('CLIENTE')" th:href="@{/pedidos/mis}">Volver a mis pedidos</a>
+        <a sec:authorize="hasAnyRole('GESTOR', 'ADMIN')" th:href="@{/pedidos}">Volver a los pedidos</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
