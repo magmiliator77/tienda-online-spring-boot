@@ -1,0 +1,1280 @@
+{
+  "info": {
+    "name": "API Tienda (Spring Boot)",
+    "description": "Pruebas del API de solo lectura de la tienda (práctica 5.6). Arranca la aplicación (ver README) y ejecuta la colección entera con Run collection: los tests comprueban el código de estado y también los datos que devuelve cada petición.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Productos",
+      "description": "GET /api/products y GET /api/products/{id}",
+      "item": [
+        {
+          "name": "Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "// Comprueba que un producto tiene todos sus datos y ninguno privado",
+                  "function checkProduct(p) {",
+                  "    pm.expect(p.id).to.be.a(\"number\");",
+                  "    pm.expect(p.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(p.price).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(p.stock).to.be.a(\"number\").and.at.least(0);",
+                  "    pm.expect(p.category).to.have.all.keys(\"id\", \"name\", \"description\");",
+                  "    pm.expect(p.brand).to.have.all.keys(\"id\", \"name\", \"country\");",
+                  "    pm.expect(p.tags).to.be.an(\"array\");",
+                  "    pm.expect(p).to.not.have.any.keys(\"orderItems\", \"password\", \"user\");",
+                  "}",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Devuelve una lista con los productos\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    pm.expect(products.length).to.be.at.least(12);",
+                  "});",
+                  "pm.test(\"Cada producto trae categoría, marca y etiquetas y nada privado\", function () {",
+                  "    products.forEach(checkProduct);",
+                  "});",
+                  "pm.test(\"Están ordenados por nombre\", function () {",
+                  "    const names = products.map(function (p) { return p.name; });",
+                  "    const sorted = names.slice().sort(function (a, b) { return a.localeCompare(b, \"es\", { sensitivity: \"base\" }); });",
+                  "    pm.expect(names).to.eql(sorted);",
+                  "});",
+                  "// Se guardan datos para comparar en las siguientes peticiones",
+                  "const first = products.find(function (p) { return p.id === 1; });",
+                  "pm.collectionVariables.set(\"product1Name\", first.name);",
+                  "pm.collectionVariables.set(\"product1Price\", first.price);",
+                  "pm.collectionVariables.set(\"totalProducts\", products.length);",
+                  "pm.collectionVariables.set(\"productsInCategory1\", products.filter(function (p) { return p.category.id === 1; }).length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Lista todos los productos con su categoría, marca y etiquetas."
+          }
+        },
+        {
+          "name": "Filtrar por categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Hay productos de la categoría 2\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Todos son de la categoría 2 (Hogar)\", function () {",
+                  "    products.forEach(function (p) {",
+                  "        pm.expect(p.category.id).to.equal(2);",
+                  "        pm.expect(p.category.name).to.equal(\"Hogar\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Son menos que el total\", function () {",
+                  "    pm.expect(products.length).to.be.below(Number(pm.collectionVariables.get(\"totalProducts\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?categoryId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Filtrar por marca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Todos son de la marca 3 (Sakura)\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    products.forEach(function (p) {",
+                  "        pm.expect(p.brand.id).to.equal(3);",
+                  "        pm.expect(p.brand.name).to.equal(\"Sakura\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?brandId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "brandId",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar por nombre (sin distinguir mayúsculas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Todos los nombres contienen el texto buscado\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    products.forEach(function (p) {",
+                  "        pm.expect(p.name.toLowerCase()).to.include(\"nordika\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?q=NORDIKA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "NORDIKA"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Filtros combinados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Cumplen los tres filtros a la vez\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    products.forEach(function (p) {",
+                  "        pm.expect(p.category.id).to.equal(1);",
+                  "        pm.expect(p.brand.id).to.equal(1);",
+                  "        pm.expect(p.name.toLowerCase()).to.include(\"technova\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?categoryId=1&brandId=1&q=technova",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "1"
+                },
+                {
+                  "key": "brandId",
+                  "value": "1"
+                },
+                {
+                  "key": "q",
+                  "value": "technova"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Búsqueda sin resultados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Devuelve una lista vacía (no un error)\", function () {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?q=noexisteningunproducto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "noexisteningunproducto"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Detalle de un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "// Comprueba que un producto tiene todos sus datos y ninguno privado",
+                  "function checkProduct(p) {",
+                  "    pm.expect(p.id).to.be.a(\"number\");",
+                  "    pm.expect(p.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(p.price).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(p.stock).to.be.a(\"number\").and.at.least(0);",
+                  "    pm.expect(p.category).to.have.all.keys(\"id\", \"name\", \"description\");",
+                  "    pm.expect(p.brand).to.have.all.keys(\"id\", \"name\", \"country\");",
+                  "    pm.expect(p.tags).to.be.an(\"array\");",
+                  "    pm.expect(p).to.not.have.any.keys(\"orderItems\", \"password\", \"user\");",
+                  "}",
+                  "",
+                  "const product = pm.response.json();",
+                  "pm.test(\"Es el producto 1 con los mismos datos que en el listado\", function () {",
+                  "    pm.expect(product.id).to.equal(1);",
+                  "    pm.expect(product.name).to.equal(pm.collectionVariables.get(\"product1Name\"));",
+                  "    pm.expect(product.price).to.equal(Number(pm.collectionVariables.get(\"product1Price\")));",
+                  "});",
+                  "pm.test(\"Tiene todos sus datos y ninguno privado\", function () {",
+                  "    checkProduct(product);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Producto que no existe (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Cuerpo JSON con status 404 y el mensaje de error\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.error).to.include(\"Producto 99999 no encontrado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "99999"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Id de producto no válido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Cuerpo JSON con status 400 y el mensaje de error\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(400);",
+                  "    pm.expect(body.error).to.include(\"abc\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "abc"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorías",
+      "description": "GET /api/categories, /api/categories/{id} y /api/categories/{id}/products",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const categories = pm.response.json();",
+                  "pm.test(\"Hay al menos 4 categorías\", function () {",
+                  "    pm.expect(categories).to.be.an(\"array\");",
+                  "    pm.expect(categories.length).to.be.at.least(4);",
+                  "});",
+                  "pm.test(\"Cada categoría tiene id, nombre y descripción (y no la lista de productos)\", function () {",
+                  "    categories.forEach(function (c) {",
+                  "        pm.expect(c).to.have.all.keys(\"id\", \"name\", \"description\");",
+                  "        pm.expect(c.name).to.be.a(\"string\").and.not.empty;",
+                  "    });",
+                  "});",
+                  "pm.test(\"No hay nombres repetidos\", function () {",
+                  "    const names = categories.map(function (c) { return c.name.toLowerCase(); });",
+                  "    pm.expect(new Set(names).size).to.equal(names.length);",
+                  "});",
+                  "const electronics = categories.find(function (c) { return c.id === 1; });",
+                  "pm.collectionVariables.set(\"category1Name\", electronics.name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Detalle de una categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const category = pm.response.json();",
+                  "pm.test(\"Es la categoría 1 con el mismo nombre que en el listado\", function () {",
+                  "    pm.expect(category.id).to.equal(1);",
+                  "    pm.expect(category.name).to.equal(pm.collectionVariables.get(\"category1Name\"));",
+                  "    pm.expect(category).to.have.all.keys(\"id\", \"name\", \"description\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Productos de una categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const products = pm.response.json();",
+                  "pm.test(\"Todos los productos son de la categoría 1\", function () {",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    products.forEach(function (p) {",
+                  "        pm.expect(p.category.id).to.equal(1);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Son los mismos que salen al filtrar el listado por esa categoría\", function () {",
+                  "    pm.expect(products.length).to.equal(Number(pm.collectionVariables.get(\"productsInCategory1\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1",
+                "products"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Categoría que no existe (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Cuerpo JSON con status 404 y el mensaje de error\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.error).to.include(\"Categoría 99999 no encontrada\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "99999"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Productos de una categoría que no existe (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Cuerpo JSON con status 404 y el mensaje de error\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(404);",
+                  "    pm.expect(body.error).to.include(\"Categoría 99999 no encontrada\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/99999/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "99999",
+                "products"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Marcas y etiquetas",
+      "description": "GET /api/brands y GET /api/tags",
+      "item": [
+        {
+          "name": "Listar marcas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const brands = pm.response.json();",
+                  "pm.test(\"Hay al menos 4 marcas con id, nombre y país\", function () {",
+                  "    pm.expect(brands).to.be.an(\"array\");",
+                  "    pm.expect(brands.length).to.be.at.least(4);",
+                  "    brands.forEach(function (b) {",
+                  "        pm.expect(b).to.have.all.keys(\"id\", \"name\", \"country\");",
+                  "        pm.expect(b.country).to.be.a(\"string\").and.not.empty;",
+                  "    });",
+                  "});",
+                  "pm.test(\"Incluye la marca Sakura de Japón\", function () {",
+                  "    const sakura = brands.find(function (b) { return b.name === \"Sakura\"; });",
+                  "    pm.expect(sakura).to.not.be.undefined;",
+                  "    pm.expect(sakura.country).to.equal(\"Japón\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "brands"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar etiquetas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const tags = pm.response.json();",
+                  "pm.test(\"Hay al menos 6 etiquetas con id y nombre\", function () {",
+                  "    pm.expect(tags).to.be.an(\"array\");",
+                  "    pm.expect(tags.length).to.be.at.least(6);",
+                  "    tags.forEach(function (t) {",
+                  "        pm.expect(t).to.have.all.keys(\"id\", \"name\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Incluye la etiqueta \\\"oferta\\\"\", function () {",
+                  "    const names = tags.map(function (t) { return t.name; });",
+                  "    pm.expect(names).to.include(\"oferta\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tags"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Métodos no permitidos (405)",
+      "description": "El API es de solo lectura: cualquier método que no sea GET responde 405.",
+      "item": [
+        {
+          "name": "POST para crear un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Producto pirata\",\n    \"price\": 1,\n    \"stock\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT para modificar un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Cambiado\",\n    \"price\": 0.01\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH para modificar un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"price\": 0.01\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE para borrar un producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST para crear una categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Categoría pirata\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE para borrar una categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "PUT en marcas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "brands"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "DELETE en etiquetas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405 Method Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"El error indica el método no permitido\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(405);",
+                  "    pm.expect(body.error).to.equal(\"Method Not Allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tags"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "El producto 1 sigue igual después de los intentos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Ni el PUT, ni el PATCH ni el DELETE lo han cambiado\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.name).to.equal(pm.collectionVariables.get(\"product1Name\"));",
+                  "    pm.expect(product.price).to.equal(Number(pm.collectionVariables.get(\"product1Price\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Datos privados no expuestos",
+      "description": "Ni usuarios, ni contraseñas, ni pedidos salen por el API.",
+      "item": [
+        {
+          "name": "No hay endpoint de usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404: el API no expone usuarios\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "No hay endpoint de pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404: el API no expone pedidos\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Los productos no llevan datos de usuarios ni pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"En todo el JSON no aparece ningún dato privado\", function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"password\");",
+                  "    pm.expect(text).to.not.include(\"email\");",
+                  "    pm.expect(text).to.not.include(\"orderItems\");",
+                  "    pm.expect(text).to.not.include(\"username\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
