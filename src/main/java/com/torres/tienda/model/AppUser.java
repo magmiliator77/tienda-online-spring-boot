@@ -1,0 +1,61 @@
+package com.torres.tienda.model;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+// Usuario de la aplicación. Se llama AppUser porque "user" es palabra reservada en muchas bases de datos
+@Entity
+@Table(name = "app_user")
+@Getter
+@Setter
+@NoArgsConstructor
+public class AppUser {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Size(min = 3, max = 50, message = "El nombre de usuario tiene que tener entre 3 y 50 caracteres")
+    @Column(nullable = false, unique = true, length = 50)
+    private String username;
+
+    @NotBlank(message = "El email es obligatorio")
+    @Email(message = "El email no es válido")
+    @Size(max = 120, message = "El email no puede tener más de 120 caracteres")
+    @Column(nullable = false, unique = true, length = 120)
+    private String email;
+
+    // Se guarda cifrada con BCrypt (60 caracteres), nunca en texto plano
+    @Column(nullable = false, length = 100)
+    private String password;
+
+    // Un usuario desactivado no puede iniciar sesión
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    // N:N -> tabla intermedia user_role (user_id, role_id). EAGER porque al hacer login siempre hacen falta los roles
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id"))
+    private Set<Role> roles = new HashSet<>();
+}
