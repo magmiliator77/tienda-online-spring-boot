@@ -113,7 +113,7 @@ public class OrderService {
     private void cancel(Order order) {
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new OperationNotAllowedException("Solo se pueden cancelar pedidos pendientes y el pedido "
-                    + order.getId() + " está " + order.getStatus());
+                    + order.getId() + " está " + order.getStatus().getLabel().toLowerCase());
         }
         for (OrderItem item : order.getItems()) {
             Product product = item.getProduct();

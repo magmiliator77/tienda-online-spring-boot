@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-3">Nuevo pedido</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p class="text-muted">Escribe cuántas unidades quieres de cada producto. Los que dejes vacíos o a 0 no se piden.</p>
+
+    <form th:action="@{/pedidos/guardar}" method="post">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th class="text-end">Precio</th>
+                <th class="text-end">Stock</th>
+                <th style="width: 140px">Cantidad</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+                <td th:text="${product.name}">Producto</td>
+                <td th:text="${product.category.name}">Categoría</td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
+                <td class="text-end" th:text="${product.stock}">0</td>
+                <td>
+                    <!-- name="quantities[5]" -> en OrderForm llega como quantities.get(5L) -->
+                    <input type="number" min="0" th:max="${product.stock}" class="form-control form-control-sm"
+                           th:name="|quantities[${product.id}]|" th:disabled="${product.stock == 0}" placeholder="0">
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <button type="submit" class="btn btn-success">Hacer pedido</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
