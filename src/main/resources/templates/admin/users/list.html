@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-3">Usuarios</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Cuenta</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.username}">usuario</td>
+            <td th:text="${user.email}">email</td>
+            <td><span th:each="role : ${user.roles}" class="badge text-bg-dark me-1" th:text="${role.name}">ROL</span></td>
+            <td>
+                <span th:if="${user.enabled}" class="badge text-bg-success">Activa</span>
+                <span th:unless="${user.enabled}" class="badge text-bg-danger">Desactivada</span>
+            </td>
+            <td class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/usuarios/editar/{id}(id=${user.id})}">Roles</a>
+                <!-- No se ofrece desactivarse a uno mismo (y el servicio tampoco lo permite) -->
+                <form th:if="${user.username != #authentication.name}" th:action="@{/admin/usuarios/{id}/activar(id=${user.id})}" method="post">
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${user.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                            th:text="${user.enabled} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
